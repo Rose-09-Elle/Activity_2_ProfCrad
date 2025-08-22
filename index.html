@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile Card Generator</title>
+    
+    <style>
+    
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: #fdecea;
+        color: #5e5e5e;
+        margin: 0;
+        padding: 2em;
+        line-height: 1.6;
+    }
+
+    h1, h2, h3 {
+        color: #e91e63; 
+        text-align: center;
+        margin-bottom: 1em;
+    }
+
+    .container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2em;
+        max-width: 900px; 
+        margin: 2em auto;
+    }
+
+    .form-section, .card-section {
+        flex: 1;
+        min-width: 300px;
+        background-color: #fff8f8; 
+        padding: 1.5em;
+        border-radius: 10px; 
+        box-shadow: 5px 5px 15px rgba(0,0,0,0.05); 
+    }
+
+    label {
+        display: block;
+        margin-bottom: 0.5em;
+        font-weight: normal; 
+        color: #777;
+    }
+
+    input, textarea {
+        padding: 0.8em;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        font-size: 1rem;
+        width: calc(100% - 1.6em);
+        box-sizing: border-box;
+        margin-bottom: 1em;
+    }
+
+    input::file-selector-button {
+        background-color: #f8bbd0;
+        color: white;
+        border: none;
+        padding: 0.6em 1em;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+    }
+
+    input::file-selector-button:hover {
+        background-color: #f48fb1; 
+    }
+
+    button {
+        background-color: #e91e63; 
+        color: white;
+        border: none;
+        padding: 0.8em 1.5em;
+        border-radius: 8px;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: background-color 0.3s ease, transform 0.2s ease;
+    }
+
+    button:hover {
+        background-color: #c2185b;
+        transform: translateY(-2px);
+    }
+
+    .preview-section {
+        margin-top: 2em;
+        padding-top: 1em;
+        border-top: 1px dashed #f48fb1; 
+        color: #888;
+        font-style: italic;
+    }
+
+    #profile-card {
+        border: 1px solid #f48fb1;
+        padding: 1.5em;
+        border-radius: 10px;
+        min-height: 200px;
+        transition: border-color 0.5s ease;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    #card-image {
+        width: 80px;
+        height: 80px;
+        object-fit: cover;
+        border-radius: 50%;
+        margin-bottom: 1em;
+        border: 2px solid #ffebee; 
+    }
+
+    .like-section {
+        display: flex;
+        align-items: center;
+        gap: 1em;
+        margin-top: 1.5em;
+    }
+
+    #like-btn {
+        background-color: #ffebee;
+        color: #e91e63; 
+        border: 1px solid #f48fb1;
+        padding: 0.6em 1em;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+    }
+
+    #like-btn:hover {
+        background-color: #f8bbd0;
+    }
+</style>
+    </style>
+</head>
+<body>
+    <h1>Profile Card Generator</h1>
+    <div class="container">
+        <div class="form-section">
+            <h2>Enter Your Information</h2>
+            <form id="profile-form">
+                <label for="name-input">Name:</label>
+                <input type="text" id="name-input" name="name" placeholder="e.g., Roselle Saguid">
+
+                <label for="job-title-input">Job Title:</label>
+                <input type="text" id="job-title-input" name="job-title" placeholder="e.g., Software Engineer">
+
+                <label for="bio-input">Bio:</label>
+                <textarea id="bio-input" name="bio" rows="3" placeholder="A short bio..."></textarea>
+
+                <label for="color-input">Favorite Color:</label>
+                <input type="color" id="color-input" name="color" value="#ff6347">
+
+                <label for="image-input">Profile Picture:</label>
+                <input type="file" id="image-input" name="image" accept="image/*">
+
+                <button type="submit" id="generate-btn">Generate Profile Card</button>
+            </form>
+
+            <div class="preview-section">
+                <h3>Real-Time Preview</h3>
+                <p>Name: <span id="preview-name"></span></p>
+                <p>Job: <span id="preview-job"></span></p>
+            </div>
+        </div>
+
+        <div class="card-section">
+            <h2>Your Profile Card</h2>
+            <div id="profile-card">
+                <img id="card-image" src="" alt="Profile Picture" style="display: none;">
+                <h3 id="card-name">Your Name</h3>
+                <p id="card-job">Your Job Title</p>
+                <p id="card-bio">Your Bio</p>
+                <div class="like-section">
+                    <button id="like-btn">❤️ Like</button>
+                    <p><span id="like-count">0</span> likes</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+     
+            const profileForm = document.getElementById('profile-form');
+            const nameInput = document.getElementById('name-input');
+            const jobTitleInput = document.getElementById('job-title-input');
+            const bioInput = document.getElementById('bio-input');
+            const colorInput = document.getElementById('color-input');
+            const imageInput = document.getElementById('image-input');
+
+        
+            const previewName = document.getElementById('preview-name');
+            const previewJob = document.getElementById('preview-job');
+
+            const profileCard = document.getElementById('profile-card');
+            const cardName = document.getElementById('card-name');
+            const cardJob = document.getElementById('card-job');
+            const cardBio = document.getElementById('card-bio');
+            const likeBtn = document.getElementById('like-btn');
+            const likeCountSpan = document.getElementById('like-count');
+            const cardImage = document.getElementById('card-image');
+
+    
+            let likeCount = 0;
+
+            nameInput.addEventListener('input', () => {
+                previewName.textContent = nameInput.value;
+            });
+
+            jobTitleInput.addEventListener('input', () => {
+                previewJob.textContent = jobTitleInput.value;
+            });
+
+            profileForm.addEventListener('submit', (event) => {
+                event.preventDefault();
+
+                cardName.textContent = nameInput.value || 'Your Name';
+                cardJob.textContent = jobTitleInput.value || 'Your Job Title';
+                cardBio.textContent = bioInput.value || 'Your Bio';
+
+                const color = colorInput.value;
+                if (isValidColor(color)) {
+                    profileCard.style.borderColor = color;
+                    likeBtn.style.backgroundColor = color;
+                    likeBtn.style.color = getContrastColor(color);
+                } else {
+                    profileCard.style.borderColor = '#ccc';
+                    likeBtn.style.backgroundColor = '#f0f0f0';
+                    likeBtn.style.color = '#333';
+                }
+
+                const file = imageInput.files?.[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        cardImage.src = e.target.result;
+                        cardImage.style.display = 'block';
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+  
+            likeBtn.addEventListener('click', () => {
+                likeCount++;
+                likeCountSpan.textContent = likeCount;
+            });
+
+
+            function isValidColor(strColor) {
+                const s = new Option().style;
+                s.color = strColor;
+                return s.color !== '';
+            }
+            
+            function getContrastColor(hexColor) {
+                if (hexColor.startsWith('#')) {
+                    hexColor = hexColor.slice(1);
+                }
+                const r = parseInt(hexColor.substring(0, 2), 16);
+                const g = parseInt(hexColor.substring(2, 4), 16);
+                const b = parseInt(hexColor.substring(4, 6), 16);
+                const luminance = (0.299 * r + 0.587 * g + 0.114 * b);
+                return luminance > 128 ? '#000000' : '#FFFFFF';
+            }
+        });
+    </script>
+</body>
+</html>
